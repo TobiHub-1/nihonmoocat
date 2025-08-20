@@ -1,0 +1,72 @@
+local Players = game:GetService("Players")
+local lp = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "MoonCatGui"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.Parent = lp:WaitForChild("PlayerGui")
+
+local card = Instance.new("Frame")
+card.Size = UDim2.fromOffset(180, 100)
+card.Position = UDim2.new(0.5, -90, 0.5, -50)
+card.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+card.BorderSizePixel = 0
+card.Parent = gui
+
+local cardCorner = Instance.new("UICorner")
+cardCorner.CornerRadius = UDim.new(0, 8)
+cardCorner.Parent = card
+
+local list = Instance.new("UIListLayout")
+list.FillDirection = Enum.FillDirection.Vertical
+list.VerticalAlignment = Enum.VerticalAlignment.Center
+list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+list.Padding = UDim.new(0, 6)
+list.Parent = card
+
+local function makeButton(text, color1, color2, message)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.9, 0, 0, 32)
+    btn.BackgroundColor3 = color1
+    btn.Text = text
+    btn.Font = Enum.Font.GothamBold
+    btn.TextScaled = true
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.AutoButtonColor = true
+    btn.Parent = card
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 16)
+    corner.Parent = btn
+    local grad = Instance.new("UIGradient")
+    grad.Color = ColorSequence.new{ColorSequenceKeypoint.new(0, color1),ColorSequenceKeypoint.new(1, color2)}
+    grad.Parent = btn
+    btn.MouseButton1Click:Connect(function()
+        game.StarterGui:SetCore("SendNotification",{Title="Info",Text=message,Duration=3})
+    end)
+    return btn
+end
+
+makeButton("MOON CAT", Color3.fromRGB(170,90,255), Color3.fromRGB(120,70,255), "drop your mooncat")
+makeButton("NIHON BUG V2", Color3.fromRGB(255,150,220), Color3.fromRGB(200,120,255), "drop your nihon")
+
+local dragging, dragStart, startPos
+local UserInputService = game:GetService("UserInputService")
+card.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = card.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        card.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
